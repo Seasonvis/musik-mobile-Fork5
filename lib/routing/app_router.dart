@@ -13,6 +13,7 @@ import '../features/profile/profile_page.dart';
 import '../features/settings/settings_page.dart';
 import '../features/shell/main_shell.dart';
 import '../providers/providers.dart';
+import '../core/theme.dart';
 
 Page<void> _fadePage(GoRouterState state, Widget child) {
   return CustomTransitionPage<void>(
@@ -97,7 +98,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         // Only mount the active tab — IndexedStack kept Home+Library+Player
         // (and all their covers) alive and janked scrolling on Pixel.
         navigatorContainerBuilder: (context, navigationShell, children) {
-          return children[navigationShell.currentIndex];
+          return AnimatedSwitcher(
+            duration: MusikMotion.duration(context, MusikMotion.arrival),
+            reverseDuration: MusikMotion.duration(context, MusikMotion.fast),
+            switchInCurve: MusikMotion.emphasized,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.018),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            ),
+            child: KeyedSubtree(
+              key: ValueKey(navigationShell.currentIndex),
+              child: children[navigationShell.currentIndex],
+            ),
+          );
         },
         branches: [
           StatefulShellBranch(

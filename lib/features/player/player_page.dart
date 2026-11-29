@@ -125,7 +125,7 @@ class _PlayerError extends ConsumerWidget {
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
                 error,
-                style: const TextStyle(color: Colors.redAccent),
+                style: const TextStyle(color: MusikColors.danger),
               ),
             ),
     );
@@ -143,6 +143,9 @@ class _NowPlayingSection extends ConsumerWidget {
     if (track == null) return const SizedBox.shrink();
     final size = MediaQuery.sizeOf(context);
     final art = (size.shortestSide * 0.55).clamp(160.0, 280.0);
+    final playing =
+        ref.watch(livePlayingProvider).asData?.value ??
+        ref.watch(playbackControllerProvider.select((state) => state.playing));
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 280),
@@ -160,10 +163,10 @@ class _NowPlayingSection extends ConsumerWidget {
         key: ValueKey(track.id),
         children: [
           Center(
-            child: AuthArtwork(
+            child: _NordNowArtwork(
               pathOrUrl: track.artworkPath,
               size: art,
-              borderRadius: 16,
+              playing: playing == true,
             ),
           ),
           const SizedBox(height: 22),
@@ -202,6 +205,94 @@ class _NowPlayingSection extends ConsumerWidget {
               child: const Text('Открыть альбом'),
             ),
         ],
+      ),
+    );
+  }
+}
+
+class _NordNowArtwork extends StatefulWidget {
+  const _NordNowArtwork({
+    required this.pathOrUrl,
+    required this.size,
+    required this.playing,
+  });
+
+  final String pathOrUrl;
+  final double size;
+  final bool playing;
+
+  @override
+  State<_NordNowArtwork> createState() => _NordNowArtworkState();
+}
+
+class _NordNowArtworkState extends State<_NordNowArtwork>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3400),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(covariant _NordNowArtwork oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _sync();
+  }
+
+  void _sync() {
+    final reduced = MediaQuery.maybeOf(context)?.disableAnimations == true;
+    if (widget.playing && !reduced) {
+      if (!_controller.isAnimating) _controller.repeat(reverse: true);
+    } else {
+      _controller.animateBack(0, duration: MusikMotion.fast);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final p = _controller.value;
+        return Transform.scale(
+          scale: 1 + p * 0.006,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: MusikColors.accent2.withValues(alpha: 0.18 + p * 0.1),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.36),
+                  blurRadius: 64,
+                  offset: const Offset(0, 26),
+                ),
+                BoxShadow(
+                  color: MusikColors.accent.withValues(alpha: 0.08 + p * 0.08),
+                  blurRadius: 54,
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: AuthArtwork(
+        pathOrUrl: widget.pathOrUrl,
+        size: widget.size,
+        borderRadius: 20,
       ),
     );
   }

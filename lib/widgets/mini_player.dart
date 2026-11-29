@@ -24,7 +24,7 @@ class MiniPlayer extends ConsumerWidget {
 
     return RepaintBoundary(
       child: Material(
-        color: MusikColors.bg2,
+        color: const Color(0xF21B1D21),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/theme.dart';
+import '../../widgets/nord.dart';
 
 /// Seamless cold-start surface while auth bootstrap finishes.
 class SplashPage extends StatelessWidget {
@@ -9,8 +9,13 @@ class SplashPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      backgroundColor: MusikColors.bg,
-      body: SizedBox.expand(),
+      backgroundColor: Colors.transparent,
+      body: Center(
+        child: Opacity(
+          opacity: 0.7,
+          child: NordEqualizer(width: 70, height: 28),
+        ),
+      ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -30,7 +31,7 @@ class ArtistPage extends ConsumerWidget {
           return Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             child: CustomScrollView(
-              cacheExtent: 0,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(0),
               key: PageStorageKey('artist-$artist'),
               slivers: [
                 SliverToBoxAdapter(

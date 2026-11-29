@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/config.dart';
 import '../../core/theme.dart';
 import '../../providers/providers.dart';
+import '../../widgets/nord.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -62,97 +63,110 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final authErr = ref.watch(authControllerProvider).error;
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [Color(0xFF5A2E18), MusikColors.bg, Color(0xFF16352E)],
-            stops: [0.0, 0.45, 1.0],
-          ),
-        ),
-        child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
-            children: [
-              Text(
-                'musik',
-                style: Theme.of(context).textTheme.displayMedium?.copyWith(
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: -1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'изучаем вкус · слушай и скипай',
-                style: TextStyle(color: MusikColors.muted),
-              ),
-              const SizedBox(height: 36),
-              TextField(
-                controller: _baseUrl,
-                decoration: const InputDecoration(
-                  labelText: 'Base URL сервера',
-                  hintText: 'http://192.168.x.x:8787',
-                ),
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                onSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _token,
-                decoration: const InputDecoration(labelText: 'API token'),
-                obscureText: true,
-                autocorrect: false,
-                onSubmitted: (_) => _submit(),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: _password,
-                decoration: const InputDecoration(labelText: 'Пароль UI'),
-                obscureText: true,
-                onSubmitted: (_) => _submit(),
-              ),
-              if (_error != null || authErr != null) ...[
-                const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0x33FF6B4A),
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: const Color(0x88FF6B4A)),
-                  ),
-                  child: Text(
-                    _error ?? authErr!,
-                    style: const TextStyle(
-                      color: Color(0xFFFFC9B8),
-                      height: 1.35,
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(24, 48, 24, 24),
+          children: [
+            NordEntrance(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Text(
+                      'musik',
+                      style: Theme.of(context).textTheme.displayMedium
+                          ?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -2.2,
+                          ),
                     ),
                   ),
-                ),
-              ],
-              const SizedBox(height: 24),
-              FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: _busy
-                    ? const SizedBox(
-                        height: 18,
-                        width: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Text('Войти'),
+                  const NordEqualizer(width: 92, height: 40),
+                ],
               ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'изучаем вкус · слушай и скипай',
+              style: TextStyle(color: MusikColors.muted),
+            ),
+            const SizedBox(height: 34),
+            NordEntrance(
+              delay: const Duration(milliseconds: 80),
+              child: NordSurface(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  children: [
+                    TextField(
+                      controller: _baseUrl,
+                      decoration: const InputDecoration(
+                        labelText: 'Base URL сервера',
+                        hintText: 'http://192.168.x.x:8787',
+                      ),
+                      keyboardType: TextInputType.url,
+                      autocorrect: false,
+                      onSubmitted: (_) => _submit(),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: _token,
+                      decoration: const InputDecoration(labelText: 'API token'),
+                      obscureText: true,
+                      autocorrect: false,
+                      onSubmitted: (_) => _submit(),
+                    ),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: _password,
+                      decoration: const InputDecoration(labelText: 'Пароль UI'),
+                      obscureText: true,
+                      onSubmitted: (_) => _submit(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            if (_error != null || authErr != null) ...[
               const SizedBox(height: 16),
-              Text(
-                'По умолчанию: ${AppConfig.defaultBaseUrl}\n'
-                'Автологин при старте, если player доступен.',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: MusikColors.muted,
-                  height: 1.4,
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: MusikColors.danger.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: MusikColors.danger.withValues(alpha: 0.5),
+                  ),
+                ),
+                child: Text(
+                  _error ?? authErr!,
+                  style: const TextStyle(
+                    color: MusikColors.fgSoft,
+                    height: 1.35,
+                  ),
                 ),
               ),
             ],
-          ),
+            const SizedBox(height: 24),
+            FilledButton(
+              onPressed: _busy ? null : _submit,
+              child: _busy
+                  ? const SizedBox(
+                      height: 18,
+                      width: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Text('Войти'),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'По умолчанию: ${AppConfig.defaultBaseUrl}\n'
+              'Автологин при старте, если player доступен.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: MusikColors.muted,
+                height: 1.4,
+              ),
+            ),
+          ],
         ),
       ),
     );

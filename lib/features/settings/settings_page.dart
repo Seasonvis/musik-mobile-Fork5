@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme.dart';
 import '../../providers/providers.dart';
+import '../../widgets/nord.dart';
 
 class SettingsPage extends ConsumerStatefulWidget {
   const SettingsPage({super.key});
@@ -57,21 +58,34 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           : ListView(
               padding: const EdgeInsets.all(20),
               children: [
-                TextField(
-                  controller: _baseUrl,
-                  decoration: const InputDecoration(labelText: 'Base URL'),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _token,
-                  decoration: const InputDecoration(labelText: 'API token'),
-                  obscureText: true,
+                NordEntrance(
+                  child: NordSurface(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      children: [
+                        TextField(
+                          controller: _baseUrl,
+                          decoration: const InputDecoration(
+                            labelText: 'Base URL',
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _token,
+                          decoration: const InputDecoration(
+                            labelText: 'API token',
+                          ),
+                          obscureText: true,
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 20),
                 FilledButton(onPressed: _save, child: const Text('Сохранить')),
                 const SizedBox(height: 24),
                 const Text(
-                  'Phase 0 skeleton · см. docs/MOBILE.md',
+                  'Nord mobile · Bearer token используется для API, обложек и стрима.',
                   style: TextStyle(color: MusikColors.muted),
                 ),
               ],

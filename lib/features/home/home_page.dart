@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +8,7 @@ import '../../core/theme.dart';
 import '../../domain/playback/playback_controller.dart';
 import '../../providers/catalog_providers.dart';
 import '../../widgets/shelf.dart';
+import '../../widgets/nord.dart';
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
@@ -76,7 +78,7 @@ class HomePage extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(24),
             children: [
-              Text('$e', style: const TextStyle(color: Colors.redAccent)),
+              Text('$e', style: const TextStyle(color: MusikColors.danger)),
             ],
           ),
           data: (data) {
@@ -87,7 +89,7 @@ class HomePage extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               // Only build visible shelves — was building ~80 covers at once.
               itemCount: sections.length,
-              cacheExtent: 0,
+              scrollCacheExtent: const ScrollCacheExtent.pixels(0),
               addAutomaticKeepAlives: false,
               itemBuilder: (context, i) => sections[i](context, ref),
             );
@@ -113,12 +115,14 @@ class HomePage extends ConsumerWidget {
         .toList();
 
     final out = <Widget Function(BuildContext, WidgetRef)>[
-      (context, ref) => _RadioHero(
-        onPlay: () => _play(
-          context,
-          ref,
-          () => ref.read(playbackControllerProvider.notifier).startRadio(),
-          openPlayer: true,
+      (context, ref) => NordEntrance(
+        child: _RadioHero(
+          onPlay: () => _play(
+            context,
+            ref,
+            () => ref.read(playbackControllerProvider.notifier).startRadio(),
+            openPlayer: true,
+          ),
         ),
       ),
     ];
@@ -129,7 +133,7 @@ class HomePage extends ConsumerWidget {
           padding: const EdgeInsets.only(top: 12),
           child: Text(
             data.error!,
-            style: const TextStyle(color: Colors.redAccent),
+            style: const TextStyle(color: MusikColors.danger),
           ),
         ),
       );
@@ -511,83 +515,101 @@ class _RadioHero extends ConsumerWidget {
     final loading = ref.watch(
       playbackControllerProvider.select((s) => s.loading),
     );
-    return Material(
-      color: MusikColors.bg2,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(16),
-        onTap: onPlay,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: MusikColors.accent,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: loading
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: MusikColors.bg,
-                        ),
-                      )
-                    : const Icon(
-                        Icons.play_arrow_rounded,
-                        color: MusikColors.bg,
-                        size: 32,
-                      ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Слушать радио',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 16,
+    return NordPressedScale(
+      child: NordSurface(
+        highlight: true,
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: onPlay,
+            child: SizedBox(
+              height: 230,
+              child: Stack(
+                children: [
+                  const Positioned(
+                    right: 18,
+                    top: 28,
+                    child: Opacity(
+                      opacity: 0.85,
+                      child: NordEqualizer(width: 102, height: 58),
+                    ),
+                  ),
+                  Positioned(
+                    left: 20,
+                    right: 20,
+                    top: 22,
+                    child: Text(
+                      'ТВОЯ МУЗЫКА · ТВОЙ ВКУС',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: MusikColors.accent2,
+                        letterSpacing: 1.6,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      loading ? 'запускаю…' : 'подстраивается под твой вкус',
-                      style: const TextStyle(
-                        color: MusikColors.muted,
-                        fontSize: 12,
-                      ),
+                  ),
+                  Positioned(
+                    left: 20,
+                    right: 112,
+                    top: 56,
+                    child: Text(
+                      'Слушать\nрадио',
+                      style: Theme.of(context).textTheme.headlineLarge
+                          ?.copyWith(
+                            fontSize: 34,
+                            height: 0.98,
+                            letterSpacing: -1.5,
+                          ),
                     ),
-                  ],
-                ),
+                  ),
+                  Positioned(
+                    left: 18,
+                    bottom: 18,
+                    child: FilledButton.icon(
+                      onPressed: onPlay,
+                      icon: loading
+                          ? const SizedBox.square(
+                              dimension: 18,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: MusikColors.onAccent,
+                              ),
+                            )
+                          : const Icon(Icons.play_arrow_rounded),
+                      label: Text(loading ? 'Запускаю…' : 'Включить'),
+                    ),
+                  ),
+                  Positioned(
+                    right: 10,
+                    bottom: 10,
+                    child: IconButton.filledTonal(
+                      tooltip: 'Обновить миксы',
+                      onPressed: () async {
+                        try {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Собираю миксы…')),
+                          );
+                          await ref.read(catalogActionsProvider).rebuildMixes();
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Миксы обновлены')),
+                          );
+                        } catch (e) {
+                          if (!context.mounted) return;
+                          ScaffoldMessenger.of(
+                            context,
+                          ).showSnackBar(SnackBar(content: Text('$e')));
+                        }
+                      },
+                      icon: const Icon(Icons.refresh_rounded),
+                    ),
+                  ),
+                ],
               ),
-              IconButton(
-                tooltip: 'Обновить миксы',
-                onPressed: () async {
-                  try {
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Собираю миксы…')),
-                    );
-                    await ref.read(catalogActionsProvider).rebuildMixes();
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Миксы обновлены')),
-                    );
-                  } catch (e) {
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text('$e')));
-                  }
-                },
-                icon: const Icon(Icons.refresh_rounded),
-              ),
-            ],
+            ),
           ),
         ),
       ),

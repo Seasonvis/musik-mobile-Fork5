@@ -66,42 +66,47 @@ class _MainShellState extends State<MainShell> {
       onPopInvokedWithResult: _onPopInvoked,
       child: Scaffold(
         body: navigationShell,
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (showMini) const MiniPlayer(),
-              NavigationBar(
-                selectedIndex: navigationShell.currentIndex,
-                onDestinationSelected: _goBranch,
-                destinations: const [
-                  NavigationDestination(
-                    icon: Icon(Icons.home_outlined),
-                    selectedIcon: Icon(Icons.home),
-                    label: 'Главная',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.play_circle_outline),
-                    selectedIcon: Icon(Icons.play_circle),
-                    label: 'Сейчас',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.library_music_outlined),
-                    selectedIcon: Icon(Icons.library_music),
-                    label: 'Библиотека',
-                  ),
-                  NavigationDestination(
-                    icon: Icon(Icons.person_outline),
-                    selectedIcon: Icon(Icons.person),
-                    label: 'Профиль',
-                  ),
-                ],
-              ),
-            ],
+        bottomNavigationBar: DecoratedBox(
+          decoration: const BoxDecoration(
+            border: Border(top: BorderSide(color: MusikColors.line)),
+          ),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (showMini) const MiniPlayer(),
+                NavigationBar(
+                  selectedIndex: navigationShell.currentIndex,
+                  onDestinationSelected: _goBranch,
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.home_outlined),
+                      selectedIcon: Icon(Icons.home),
+                      label: 'Главная',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.play_circle_outline),
+                      selectedIcon: Icon(Icons.play_circle),
+                      label: 'Сейчас',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.library_music_outlined),
+                      selectedIcon: Icon(Icons.library_music),
+                      label: 'Библиотека',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.person_outline),
+                      selectedIcon: Icon(Icons.person),
+                      label: 'Профиль',
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
-        backgroundColor: MusikColors.bg,
+        backgroundColor: Colors.transparent,
       ),
     );
   }

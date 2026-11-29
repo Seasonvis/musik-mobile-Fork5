@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -143,7 +144,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                               (t.album ?? '').toLowerCase().contains(q);
                         }).toList();
                         return ListView.builder(
-                          cacheExtent: 0,
+                          scrollCacheExtent: const ScrollCacheExtent.pixels(0),
                           key: const PageStorageKey('library-tracks'),
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                           itemCount: items.length,
@@ -168,7 +169,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                           return a.artist.toLowerCase().contains(q);
                         }).toList();
                         return ListView.builder(
-                          cacheExtent: 0,
+                          scrollCacheExtent: const ScrollCacheExtent.pixels(0),
                           key: const PageStorageKey('library-artists'),
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                           itemCount: items.length,
@@ -196,7 +197,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                               a.artist.toLowerCase().contains(q);
                         }).toList();
                         return ListView.builder(
-                          cacheExtent: 0,
+                          scrollCacheExtent: const ScrollCacheExtent.pixels(0),
                           key: const PageStorageKey('library-albums'),
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                           itemCount: items.length,
@@ -255,7 +256,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                             (kind: 'album', value: album),
                         ];
                         return ListView.builder(
-                          cacheExtent: 0,
+                          scrollCacheExtent: const ScrollCacheExtent.pixels(0),
                           key: const PageStorageKey('library-favorites'),
                           padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                           itemCount: rows.length,
@@ -337,7 +338,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                         );
                       }
                       return ListView.builder(
-                        cacheExtent: 0,
+                        scrollCacheExtent: const ScrollCacheExtent.pixels(0),
                         key: const PageStorageKey('library-later'),
                         padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
                         itemCount: items.length + 1,

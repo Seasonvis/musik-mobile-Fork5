@@ -5,6 +5,7 @@ import 'core/theme.dart';
 import 'domain/playback/playback_controller.dart';
 import 'providers/providers.dart';
 import 'routing/app_router.dart';
+import 'widgets/nord.dart';
 
 class MusikApp extends ConsumerStatefulWidget {
   const MusikApp({super.key});
@@ -37,6 +38,8 @@ class _MusikAppState extends ConsumerState<MusikApp> {
       debugShowCheckedModeBanner: false,
       theme: buildMusikTheme(),
       routerConfig: router,
+      builder: (context, child) =>
+          NordBackdrop(child: child ?? const SizedBox.shrink()),
     );
   }
 }

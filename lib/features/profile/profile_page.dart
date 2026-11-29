@@ -86,7 +86,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                 if (_error != null)
                   Text(
                     _error!,
-                    style: const TextStyle(color: Colors.redAccent),
+                    style: const TextStyle(color: MusikColors.danger),
                   ),
                 Text('Сервер', style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 6),

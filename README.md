@@ -2,6 +2,11 @@
 
 Flutter client for a self-hosted musik server.
 
+The Android UI uses the native Flutter adaptation of the server's Nord theme:
+the same palette, calm motion, neutral surfaces and accessibility-aware reduced
+motion. API, artwork and audio streaming continue to use the existing Bearer
+contract.
+
 ## Run
 
 ```bash
