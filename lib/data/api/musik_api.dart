@@ -250,6 +250,100 @@ class MusikApi {
     await _dio.delete('/api/later', data: {'track_id': trackId});
   }
 
+  // —— playlists / collections ——
+  Future<Map<String, dynamic>> playlists({bool includeArchived = false}) =>
+      _getMap('/api/playlists', query: {if (includeArchived) 'all': '1'});
+
+  Future<Map<String, dynamic>> playlist(int id) =>
+      _getMap('/api/playlists/$id');
+
+  Future<Map<String, dynamic>> playlistCreate({
+    required String name,
+    String type = 'manual',
+    String? ruleJson,
+  }) => _postMap(
+    '/api/playlists',
+    data: {'name': name, 'type': type, 'kind': 'user', 'rule_json': ?ruleJson},
+  );
+
+  Future<Map<String, dynamic>> playlistUpdate(
+    int id,
+    Map<String, dynamic> body,
+  ) => _patchMap('/api/playlists/$id', data: body);
+
+  Future<void> playlistDelete(int id, {bool hard = true}) async {
+    try {
+      await _dio.delete(
+        '/api/playlists/$id',
+        queryParameters: {if (hard) 'hard': '1'},
+      );
+    } on DioException catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> playlistAddTracks(int id, List<int> trackIds) =>
+      _postMap(
+        '/api/playlists/$id/tracks',
+        data: {'track_ids': trackIds, 'source': 'manual'},
+      );
+
+  Future<void> playlistRemoveItem(int id, String itemId) async {
+    try {
+      await _dio.delete(
+        '/api/playlists/$id/tracks/${Uri.encodeComponent(itemId)}',
+      );
+    } on DioException catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> playlistReorder(int id, List<String> itemIds) =>
+      _postMap('/api/playlists/$id/reorder', data: {'item_ids': itemIds});
+
+  Future<Map<String, dynamic>> playlistDuplicate(int id) =>
+      _postMap('/api/playlists/$id/duplicate', data: {});
+
+  Future<Map<String, dynamic>> playlistAppendQueue(int id, String sessionId) =>
+      _postMap(
+        '/api/playlists/$id/from-queue',
+        data: {'session_id': sessionId},
+      );
+
+  Future<Map<String, dynamic>> playlistPlay(int id, {int startIndex = 0}) =>
+      _postMap('/api/playlists/$id/play', data: {'start_index': startIndex});
+
+  Future<Map<String, dynamic>> playlistRadio(int id) =>
+      _postMap('/api/playlists/$id/radio', data: {});
+
+  Future<Map<String, dynamic>> playlistFromFavorites() =>
+      _postMap('/api/playlists/from-favorites', data: {});
+
+  Future<Map<String, dynamic>> playlistFromLater() =>
+      _postMap('/api/playlists/from-later', data: {});
+
+  // —— trash / map ——
+  Future<Map<String, dynamic>> trash({String query = ''}) =>
+      _getMap('/api/trash', query: {if (query.isNotEmpty) 'q': query});
+
+  Future<void> trashRestore(int id) async {
+    await _postMap('/api/trash/$id/restore', data: {});
+  }
+
+  Future<void> trashRestoreAll() async {
+    await _postMap('/api/trash/restore-all', data: {});
+  }
+
+  Future<void> trashPurge(int id) async {
+    try {
+      await _dio.delete('/api/trash/$id');
+    } on DioException catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> libraryMap() => _getMap('/api/library/map');
+
   // —— playback ——
   Future<Map<String, dynamic>> radioStart({int? seed}) =>
       _postMap('/api/radio/start', data: {'seed_track_id': ?seed});
@@ -341,6 +435,18 @@ class MusikApi {
   }) async {
     try {
       final res = await _dio.post<dynamic>(path, data: data);
+      return _asMap(res.data);
+    } on DioException catch (e) {
+      throw mapDioError(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> _patchMap(
+    String path, {
+    Map<String, dynamic>? data,
+  }) async {
+    try {
+      final res = await _dio.patch<dynamic>(path, data: data);
       return _asMap(res.data);
     } on DioException catch (e) {
       throw mapDioError(e);

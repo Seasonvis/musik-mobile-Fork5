@@ -60,7 +60,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
     final q = _effectiveQuery;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Библиотека')),
+      appBar: AppBar(title: const Text('Поиск музыки')),
       body: catalog.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(
@@ -89,6 +89,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: TextField(
                   controller: _query,
+                  autofocus: true,
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.search_rounded),
                     hintText: switch (_segment) {

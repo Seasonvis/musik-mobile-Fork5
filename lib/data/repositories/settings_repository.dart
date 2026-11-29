@@ -11,6 +11,9 @@ class SettingsRepository {
   static const _kToken = 'api_token';
   static const _kSessionId = 'session_id';
   static const _kPassword = 'ui_password';
+  static const _kEqualizerEnabled = 'equalizer_enabled';
+  static const _kEqualizerPreamp = 'equalizer_preamp';
+  static const _kEqualizerBands = 'equalizer_bands';
 
   String get baseUrl {
     if (AppConfig.preferBakedServer) return AppConfig.defaultBaseUrl;
@@ -54,6 +57,31 @@ class SettingsRepository {
   }
 
   String? get sessionId => _prefs.getString(_kSessionId);
+
+  bool get equalizerEnabled => _prefs.getBool(_kEqualizerEnabled) ?? false;
+  double get equalizerPreamp => _prefs.getDouble(_kEqualizerPreamp) ?? 0;
+
+  List<double> get equalizerBands {
+    final values = _prefs
+        .getStringList(_kEqualizerBands)
+        ?.map(double.tryParse)
+        .whereType<double>()
+        .toList();
+    return values?.length == 10 ? values! : List.filled(10, 0);
+  }
+
+  Future<void> setEqualizer({
+    required bool enabled,
+    required double preamp,
+    required List<double> bands,
+  }) async {
+    await _prefs.setBool(_kEqualizerEnabled, enabled);
+    await _prefs.setDouble(_kEqualizerPreamp, preamp);
+    await _prefs.setStringList(
+      _kEqualizerBands,
+      bands.map((value) => value.toStringAsFixed(2)).toList(),
+    );
+  }
 
   Future<void> setSessionId(String? id) async {
     if (id == null || id.isEmpty) {

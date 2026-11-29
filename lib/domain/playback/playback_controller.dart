@@ -153,6 +153,8 @@ class PlaybackController extends Notifier<PlaybackState> {
   int _startGen = 0;
   bool _transportBusy = false;
   int? _loadedTrackId;
+  final _radioHistory = <Track>[];
+  final _radioForward = <Track>[];
   final _playingOut = StreamController<bool>.broadcast(sync: true);
 
   /// Live playing flag from ExoPlayer — use this for play/pause icons.
@@ -205,6 +207,7 @@ class PlaybackController extends Notifier<PlaybackState> {
       _ownsPlayer = false;
       player = handler.player;
       handler.onSkipNext = skip;
+      handler.onSkipPrevious = previous;
       handler.onCompleted = onCompleted;
       handler.onActivePlayerChanged = _rebindPlayerStreams;
     } else {
@@ -269,6 +272,7 @@ class PlaybackController extends Notifier<PlaybackState> {
     _durSub?.cancel();
     if (_audio != null) {
       _audio!.onSkipNext = null;
+      _audio!.onSkipPrevious = null;
       _audio!.onCompleted = null;
       _audio!.onActivePlayerChanged = null;
       unawaited(_audio!.clearStandby());
@@ -321,6 +325,16 @@ class PlaybackController extends Notifier<PlaybackState> {
     await _runStart(() => _api.play(body));
   }
 
+  Future<void> playPlaylist(int playlistId, {int startIndex = 0}) async {
+    await _runStart(
+      () => _api.playlistPlay(playlistId, startIndex: startIndex),
+    );
+  }
+
+  Future<void> radioFromPlaylist(int playlistId) async {
+    await _runStart(() => _api.playlistRadio(playlistId));
+  }
+
   Future<void> playTrack(int trackId) => playBody({
     'track_ids': [trackId],
   });
@@ -359,6 +373,8 @@ class PlaybackController extends Notifier<PlaybackState> {
 
   Future<void> _runStart(Future<Map<String, dynamic>> Function() start) async {
     final gen = ++_startGen;
+    _radioHistory.clear();
+    _radioForward.clear();
     state = state.copyWith(loading: true, clearError: true, ended: false);
     await _pauseForSwitch();
     if (gen != _startGen) return;
@@ -761,7 +777,53 @@ class PlaybackController extends Notifier<PlaybackState> {
     _advancing = true;
     try {
       _progressTimer?.cancel();
+      if (state.mode == 'radio' && _radioForward.isNotEmpty) {
+        final current = state.current;
+        if (current != null) _radioHistory.add(current);
+        final next = _radioForward.removeLast();
+        state = state.copyWith(
+          current: next,
+          loading: true,
+          clearRating: true,
+          clearError: true,
+        );
+        await _loadAndPlay(next);
+        return;
+      }
       await _advanceOptimistic(type: 'skip', reason: 'skipped');
+    } finally {
+      _advancing = false;
+    }
+  }
+
+  Future<void> previous() async {
+    if (_advancing) return;
+    if (state.mode != 'radio') {
+      if (state.fixed && state.index > 0) {
+        await jumpTo(state.index - 1);
+      } else {
+        await seek(Duration.zero);
+      }
+      return;
+    }
+    if (_radioHistory.isEmpty) {
+      await seek(Duration.zero);
+      return;
+    }
+
+    _advancing = true;
+    try {
+      _progressTimer?.cancel();
+      final current = state.current;
+      if (current != null) _radioForward.add(current);
+      final previous = _radioHistory.removeLast();
+      state = state.copyWith(
+        current: previous,
+        loading: true,
+        clearRating: true,
+        clearError: true,
+      );
+      await _loadAndPlay(previous);
     } finally {
       _advancing = false;
     }
@@ -785,6 +847,12 @@ class PlaybackController extends Notifier<PlaybackState> {
   }) async {
     final skipped = state.current;
     if (skipped == null) return;
+
+    if (state.mode == 'radio') {
+      _radioHistory.add(skipped);
+      if (_radioHistory.length > 50) _radioHistory.removeAt(0);
+      _radioForward.clear();
+    }
 
     final localNext = state.queue.isNotEmpty
         ? state.queue.first.toTrack()

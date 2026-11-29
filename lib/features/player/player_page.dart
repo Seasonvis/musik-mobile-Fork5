@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/theme.dart';
+import '../../data/models/collection_models.dart';
 import '../../data/models/models.dart';
 import '../../domain/playback/playback_controller.dart';
 import '../../providers/catalog_providers.dart';
+import '../../providers/providers.dart';
 import '../../widgets/auth_artwork.dart';
 import '../../widgets/shelf.dart';
 
@@ -440,6 +442,9 @@ class _PlayerTransport extends ConsumerWidget {
     final rating = ref.watch(
       playbackControllerProvider.select((s) => s.rating),
     );
+    final radio = ref.watch(
+      playbackControllerProvider.select((s) => s.mode == 'radio'),
+    );
     final ctl = ref.read(playbackControllerProvider.notifier);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -451,6 +456,15 @@ class _PlayerTransport extends ConsumerWidget {
           onTap: ctl.dislike,
         ),
         const SizedBox(width: 8),
+        if (radio) ...[
+          _Ctrl(
+            icon: Icons.skip_previous_rounded,
+            tooltip: 'Предыдущий трек',
+            onTap: ctl.previous,
+            large: true,
+          ),
+          const SizedBox(width: 8),
+        ],
         FilledButton(
           onPressed: ctl.togglePlay,
           style: FilledButton.styleFrom(
@@ -574,8 +588,69 @@ class _PlayerActions extends ConsumerWidget {
                 },
           child: const Text('Похожее'),
         ),
+        TextButton(
+          onPressed: () => _addTrackToPlaylist(context, ref, track),
+          child: const Text('В плейлист'),
+        ),
       ],
     );
+  }
+}
+
+Future<void> _addTrackToPlaylist(
+  BuildContext context,
+  WidgetRef ref,
+  Track track,
+) async {
+  try {
+    final api = ref.read(musikApiProvider);
+    if (api == null) throw Exception('API ещё не готов');
+    final response = await api.playlists();
+    final playlists = <MusikPlaylist>[];
+    for (final row in response['playlists'] as List? ?? const []) {
+      if (row is Map) {
+        final playlist = MusikPlaylist.fromJson(Map<String, dynamic>.from(row));
+        if (playlist.editable) playlists.add(playlist);
+      }
+    }
+    if (!context.mounted) return;
+    final selected = await showModalBottomSheet<MusikPlaylist>(
+      context: context,
+      useSafeArea: true,
+      builder: (context) => ListView(
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 24),
+        children: [
+          Text(
+            'Добавить в плейлист',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 10),
+          if (playlists.isEmpty)
+            const ListTile(
+              title: Text('Нет обычных плейлистов'),
+              subtitle: Text('Создай плейлист в разделе «Коллекция»'),
+            ),
+          for (final playlist in playlists)
+            ListTile(
+              leading: const Icon(Icons.queue_music_rounded),
+              title: Text(playlist.name),
+              subtitle: Text('${playlist.trackCount} треков'),
+              onTap: () => Navigator.pop(context, playlist),
+            ),
+        ],
+      ),
+    );
+    if (selected == null) return;
+    await api.playlistAddTracks(selected.id, [track.id]);
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Добавлено в «${selected.name}»')));
+  } catch (error) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('$error')));
   }
 }
 

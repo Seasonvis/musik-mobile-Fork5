@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'core/theme.dart';
 import 'domain/playback/playback_controller.dart';
+import 'providers/equalizer_provider.dart';
 import 'providers/providers.dart';
 import 'routing/app_router.dart';
 import 'widgets/nord.dart';
@@ -19,6 +20,8 @@ class _MusikAppState extends ConsumerState<MusikApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Load persisted Android audio effects before the first stream starts.
+    ref.watch(equalizerControllerProvider);
     ref.listen(authControllerProvider, (prev, next) {
       if (!next.signedIn || _sessionRestoreAttempted) return;
       _sessionRestoreAttempted = true;

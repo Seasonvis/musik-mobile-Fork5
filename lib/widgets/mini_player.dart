@@ -21,6 +21,9 @@ class MiniPlayer extends ConsumerWidget {
     );
     final playing =
         ref.watch(livePlayingProvider).asData?.value ?? fallbackPlaying;
+    final radio = ref.watch(
+      playbackControllerProvider.select((s) => s.mode == 'radio'),
+    );
 
     return RepaintBoundary(
       child: Material(
@@ -69,6 +72,18 @@ class MiniPlayer extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      if (radio)
+                        IconButton(
+                          tooltip: 'Предыдущий трек',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => ref
+                              .read(playbackControllerProvider.notifier)
+                              .previous(),
+                          icon: const Icon(
+                            Icons.skip_previous_rounded,
+                            size: 28,
+                          ),
+                        ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         onPressed: () => ref

@@ -6,6 +6,9 @@ import '../features/auth/login_page.dart';
 import '../features/auth/splash_page.dart';
 import '../features/catalog/album_page.dart';
 import '../features/catalog/artist_page.dart';
+import '../features/collections/collections_page.dart';
+import '../features/collections/playlist_detail_page.dart';
+import '../features/equalizer/equalizer_page.dart';
 import '../features/home/home_page.dart';
 import '../features/library/library_page.dart';
 import '../features/player/player_page.dart';
@@ -77,6 +80,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         pageBuilder: (context, state) => _fadePage(state, const SettingsPage()),
       ),
       GoRoute(
+        path: '/playlist/:id',
+        pageBuilder: (context, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          return _fadePage(state, PlaylistDetailPage(playlistId: id));
+        },
+      ),
+      GoRoute(
         path: '/artist',
         pageBuilder: (context, state) {
           final name = state.uri.queryParameters['name'] ?? '';
@@ -135,6 +145,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: '/player',
                 pageBuilder: (context, state) =>
                     _stillPage(state, const PlayerPage()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/collections',
+                pageBuilder: (context, state) =>
+                    _stillPage(state, const CollectionsPage()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/equalizer',
+                pageBuilder: (context, state) =>
+                    _stillPage(state, const EqualizerPage()),
               ),
             ],
           ),

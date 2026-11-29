@@ -9,6 +9,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../data/models/models.dart';
+import 'musik_equalizer.dart';
 
 const _filesChannel = MethodChannel('com.musik.musik_app/files');
 const _playbackLockChannel = MethodChannel('com.musik.musik_app/playback_lock');
@@ -40,9 +41,25 @@ AudioLoadConfiguration mobileAudioLoadConfiguration() =>
     );
 
 AudioPlayer createMusikAudioPlayer() {
+  final AndroidEqualizer? equalizer = Platform.isAndroid
+      ? AndroidEqualizer()
+      : null;
+  final AndroidLoudnessEnhancer? loudness = Platform.isAndroid
+      ? AndroidLoudnessEnhancer()
+      : null;
   final player = AudioPlayer(
     audioLoadConfiguration: mobileAudioLoadConfiguration(),
+    audioPipeline: equalizer == null || loudness == null
+        ? null
+        : AudioPipeline(androidAudioEffects: [equalizer, loudness]),
   );
+  if (equalizer != null && loudness != null) {
+    MusikEqualizerEngine.instance.register(
+      player: player,
+      equalizer: equalizer,
+      loudness: loudness,
+    );
+  }
   // Media usage so a new player started with the screen off is still audible.
   unawaited(
     player.setAndroidAudioAttributes(
@@ -102,6 +119,7 @@ class MusikAudioHandler extends BaseAudioHandler with SeekHandler {
   VoidCallback? onActivePlayerChanged;
 
   Future<void> Function()? onSkipNext;
+  Future<void> Function()? onSkipPrevious;
   Future<void> Function()? onCompleted;
 
   /// Real pause/stop. Track changes must not look like a pause, or Android
@@ -221,7 +239,14 @@ class MusikAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> seek(Duration position) => player.seek(position);
 
   @override
-  Future<void> skipToPrevious() => player.seek(Duration.zero);
+  Future<void> skipToPrevious() async {
+    final cb = onSkipPrevious;
+    if (cb != null) {
+      await cb();
+    } else {
+      await player.seek(Duration.zero);
+    }
+  }
 
   @override
   Future<void> skipToNext() async {
