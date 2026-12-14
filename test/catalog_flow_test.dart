@@ -195,6 +195,9 @@ class _FakeMusikApi extends MusikApi {
   final List<({String? artist, String? album})> libraryFilters = [];
 
   @override
+  Future<Map<String, dynamic>> health() async => {'ok': true};
+
+  @override
   Future<List<MixCard>> mixes() async {
     mixReads++;
     trace.add('mixes:$mixReads');
